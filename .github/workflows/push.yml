@@ -24,6 +24,7 @@ jobs:
         run: npm run lint 
   
   build-and-push:
+    needs: code-linter
     runs-on: ubuntu-latest
     steps:
       - name: checkout/cloning the code
