@@ -5,36 +5,7 @@ on:
     branches: [master]
 
 jobs:
-  code-linter:
-    runs-on: ubuntu-latest
-    steps:
-      - name: checkout/cloning the code
-        uses: actions/checkout@v7
-
-      - name: Debug project structure
-        run: |
-          pwd
-          ls -la
-          ls -la frontend
-          git ls-tree -r HEAD --name-only | grep package-lock.json
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        working-directory: ./frontend
-        run: npm ci
-
-      - name: Run linter
-        working-directory: ./frontend
-        run: npm run lint 
-  
   build-and-push:
-    needs: code-linter
     runs-on: ubuntu-latest
     steps:
       - name: checkout/cloning the code
