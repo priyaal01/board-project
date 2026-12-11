@@ -49,6 +49,8 @@ jobs:
 
     backend:
         runs-on: ubuntu-latest
+        env:
+            NODE_OPTIONS: "--no-deprecation"
         steps:
             - name: checkout the code 
               uses: actions/checkout@v7
