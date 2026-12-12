@@ -45,6 +45,7 @@ jobs:
                 push: true
                 tags: ${{ vars.DOCKERHUB_USERNAME }}/project-board-frontend:frontend-latest    
 
+                
     backend:
         runs-on: ubuntu-latest
         env:
@@ -86,6 +87,3 @@ jobs:
                 file: ./backend/Dockerfile
                 push: true
                 tags: ${{ vars.DOCKERHUB_USERNAME }}/project-board-backend:backend-latest
-            
-
-            
