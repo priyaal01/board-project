@@ -43,35 +43,34 @@ jobs:
                 context: ./frontend
                 file: ./frontend/Dockerfile
                 push: true
-                tags: ${{ vars.DOCKERHUB_USERNAME }}/project-board-frontend:frontend-latest
-
-            
+                tags: ${{ vars.DOCKERHUB_USERNAME }}/project-board-frontend:frontend-latest    
 
     backend:
         runs-on: ubuntu-latest
         env:
             NODE_OPTIONS: "--no-deprecation"
+            
         steps:
             - name: checkout the code 
               uses: actions/checkout@v7
 
-            - name: Set up Node.js
-              uses: actions/setup-node@v4
+            - name: Set up Go
+              uses: actions/setup-go@v5
               with:
-                node-version: '22'
-                cache: 'npm'
-                cache-dependency-path: ./backend/package-lock.json
+                go-version: '1.23'
+                go-version-file: 'go.mod' # Automatically matches your go.mod version
+                cache-dependency-path: 'go.sum' # Automatically matches your go.sum file
 
-            - name: Install dependencies
-              run: npm install
+            - name: go formattor
+              run: go fmt
               working-directory: ./backend
 
-            - name: Run linter
-              run: npm run lint
+            - name: Run vet
+              run: go vet
               working-directory: ./backend
 
-            - name: Run Tests
-              run: npm run test
+            - name: Run tests
+              run: go test 
               working-directory: ./backend
 
             - name: Sign in to Docker Hub
