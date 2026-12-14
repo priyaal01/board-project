@@ -1,12 +1,7 @@
 name: CD-Workflow
 
 on:
-    workflow_run:
-        workflows: ["CI-Pipeline"] # Must match the exact 'name:' inside your ci.yml
-        types:
-            - completed
-        branches:
-            - advanced # Only deploy when CI finishes on main
+    workflow_call:
 
 jobs:
     deploy:
