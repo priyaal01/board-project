@@ -1,0 +1,31 @@
+name: CD-Workflow
+
+on:
+    workflow_run:
+        workflows: ["CI-Pipeline"] # Must match the exact 'name:' inside your ci.yml
+        types:
+            - completed
+        branches:
+            - advanced # Only deploy when CI finishes on main
+
+jobs:
+    deploy:
+        runs-on: ip-172-31-3-172
+        steps:
+            - name: checkout the code 
+              uses: actions/checkout@v7
+
+            - name: copying example env to main env
+              run: cp .env.example .env
+
+            - name: Sign in to Docker Hub
+              uses: docker/login-action@v4
+              with:
+                username: ${{ vars.DOCKERHUB_USERNAME }}
+                password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+            - name: pull docker image from docker hub 
+              run: |
+                docker compose pull
+                docker compose up -d 
+
