@@ -10,6 +10,7 @@ on:
 
 jobs:
     deploy:
+        if: github.event.workflow_run.conclusion == 'success'
         runs-on: ip-172-31-3-172
         steps:
             - name: checkout the code 
