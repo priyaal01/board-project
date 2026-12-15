@@ -5,10 +5,10 @@ on:
 
 jobs:
     deploy:
-        runs-on: ip-172-31-3-172
+        runs-on: self-hosted
         steps:
             - name: checkout the code 
-              uses: actions/checkout@v7
+              uses: actions/checkout@v4
 
             - name: copying example env to main env
               run: cp .env.example .env
