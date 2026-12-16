@@ -1,0 +1,94 @@
+name: CI-Pipeline
+
+on:
+    push:
+        branches: [advanced]
+    
+
+jobs:
+    frontend:
+        runs-on: ubuntu-latest
+        steps:
+            - name: checkout the code 
+              uses: actions/checkout@v7
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: '22'
+                cache: 'npm'
+                cache-dependency-path: ./frontend/package-lock.json
+
+            - name: Install dependencies
+              run: npm install
+              working-directory: ./frontend
+
+            - name: Run linter
+              run: npm run lint
+              working-directory: ./frontend
+
+            - name: Run Tests
+              run: npm run test
+              working-directory: ./frontend
+
+            - name: Sign in to Docker Hub
+              uses: docker/login-action@v4
+              with:
+                username: ${{ vars.DOCKERHUB_USERNAME }}
+                password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+            - name: Build and push Docker image
+              uses: docker/build-push-action@v7
+              with:
+                context: ./frontend
+                file: ./frontend/Dockerfile
+                push: true
+                tags: ${{ vars.DOCKERHUB_USERNAME }}/project-board-frontend:frontend-latest    
+
+                
+    backend:
+        runs-on: ubuntu-latest
+        env:
+            NODE_OPTIONS: "--no-deprecation"
+            
+        steps:
+            - name: checkout the code 
+              uses: actions/checkout@v7
+
+            - name: Set up Go
+              uses: actions/setup-go@v5
+              with:
+                go-version: '1.23'
+                go-version-file: 'go.mod' # Automatically matches your go.mod version
+                cache-dependency-path: 'go.sum' # Automatically matches your go.sum file
+
+            - name: go formattor
+              run: go fmt
+              working-directory: ./backend
+
+            - name: Run vet
+              run: go vet
+              working-directory: ./backend
+
+            - name: Run tests
+              run: go test 
+              working-directory: ./backend
+
+            - name: Sign in to Docker Hub
+              uses: docker/login-action@v4
+              with:
+                username: ${{ vars.DOCKERHUB_USERNAME }}
+                password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+            - name: Build and push Docker image
+              uses: docker/build-push-action@v7
+              with:
+                context: ./backend
+                file: ./backend/Dockerfile
+                push: true
+                tags: ${{ vars.DOCKERHUB_USERNAME }}/project-board-backend:backend-latest
+
+    deploy:
+      needs: [frontend , backend]
+      uses: ./.github/workflows/cd.yml
+      secrets: inherit 

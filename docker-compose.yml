@@ -19,11 +19,9 @@ services:
       - "${POSTGRES_HOST_PORT}:5432"
 
   backend:
-    build:
-      context: ./backend
-      args:
-        GO_IMAGE: ${GO_IMAGE:-dhi.io/golang:1-alpine}
-    image: trainwithshubham/devboard-backend:${IMAGE_TAG:-latest}
+    # build = local; image = the tag CI pushes and CD pulls (IMAGE_TAG, else latest).
+    build: ./backend
+    image: priyaal01/project-board-backend:backend-latest
     environment:
       PORT: "${BACKEND_PORT}"
       OTEL_SDK_DISABLED: "true"   # no collector locally
@@ -35,12 +33,8 @@ services:
       - "${BACKEND_HOST_PORT}:${BACKEND_PORT}"   # host:container — direct curl/debug; the UI uses the gateway
 
   frontend:
-    build:
-      context: ./frontend
-      args:
-        NODE_BUILD_IMAGE: ${NODE_BUILD_IMAGE:-dhi.io/node:26-dev}
-        NODE_RUNTIME_IMAGE: ${NODE_RUNTIME_IMAGE:-dhi.io/node:26}
-    image: trainwithshubham/devboard-frontend:${IMAGE_TAG:-latest}
+    build: ./frontend
+    image: priyaal01/project-board-frontend:frontend-latest
     depends_on:
       - backend
 
