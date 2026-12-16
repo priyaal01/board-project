@@ -22,4 +22,4 @@ jobs:
             - name: pull docker image from docker hub 
               run: |
                 docker compose pull
-                docker compose up -d 
+                docker compose up -d --force-recreate 
