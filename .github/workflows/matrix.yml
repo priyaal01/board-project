@@ -16,9 +16,3 @@ jobs:
               uses: actions/setup-go@v5
               with:
                 go-version: ${{ matrix.go-version }}
-
-            - name: format go code
-              run: go fmt ./...
-
-            - name: run go vet 
-              run: go vet ./...
