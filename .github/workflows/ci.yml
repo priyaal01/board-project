@@ -88,6 +88,7 @@ jobs:
                 push: true
                 tags: ${{ vars.DOCKERHUB_USERNAME }}/project-board-backend:backend-latest
 
+                
     deploy:
       needs: [frontend , backend]
       uses: ./.github/workflows/cd.yml
